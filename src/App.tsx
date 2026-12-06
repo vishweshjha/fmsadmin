@@ -28,6 +28,7 @@ import PayrollReports from './pages/PayrollReports'
 import ServiceabilityManagement from './pages/ServiceabilityManagement'
 import CookTimeGuideManagement from './pages/CookTimeGuideManagement'
 import CookMenuItemManagement from './pages/CookMenuItemManagement'
+import NotificationManagement from './pages/NotificationManagement'
 import { UserRole } from './context/AuthContext'
 
 // Role-based route permissions
@@ -50,6 +51,7 @@ const rolePermissions: Record<string, UserRole[]> = {
   '/analytics': ['Super Admin', 'Operations Admin', 'Finance Admin'],
   '/coupons': ['Super Admin', 'Operations Admin', 'Admin'],
   '/banners': ['Super Admin', 'Operations Admin', 'Admin'],
+  '/notifications': ['Super Admin', 'Operations Admin', 'Support Agent', 'Admin'],
   '/shifts': ['Super Admin', 'Operations Admin', 'Admin'],
   '/shifts/assignments': ['Super Admin', 'Operations Admin', 'Admin'],
   '/attendance': ['Super Admin', 'Operations Admin', 'Admin'],
@@ -293,6 +295,16 @@ function AppRoutes() {
           <ProtectedRoute requiredRoles={rolePermissions['/cook-menu']}>
             <Layout>
               <CookMenuItemManagement />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/notifications"
+        element={
+          <ProtectedRoute requiredRoles={rolePermissions['/notifications']}>
+            <Layout>
+              <NotificationManagement />
             </Layout>
           </ProtectedRoute>
         }

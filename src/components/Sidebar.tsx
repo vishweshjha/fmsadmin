@@ -18,7 +18,8 @@ import {
   ClipboardList,
   MapPin,
   UtensilsCrossed,
-  ChefHat
+  ChefHat,
+  Send
 } from 'lucide-react'
 import { useAuth, UserRole } from '../context/AuthContext'
 
@@ -48,6 +49,7 @@ const menuItems: MenuItem[] = [
   { path: '/analytics', icon: Clock, label: 'Analytics & Reporting', requiredRoles: ['Super Admin', 'Operations Admin', 'Finance Admin'] },
   { path: '/coupons', icon: Tag, label: 'Coupons', requiredRoles: ['Super Admin', 'Operations Admin', 'Admin'] },
   { path: '/banners', icon: Sparkles, label: 'Banners', requiredRoles: ['Super Admin', 'Operations Admin', 'Admin'] },
+  { path: '/notifications', icon: Send, label: 'Send Notifications', requiredRoles: ['Super Admin', 'Operations Admin', 'Support Agent', 'Admin'] },
   { path: '/shifts', icon: Timer, label: 'Shift Configuration', requiredRoles: ['Super Admin', 'Operations Admin', 'Admin'] },
   { path: '/shifts/assignments', icon: Calendar, label: 'Shift Assignments', requiredRoles: ['Super Admin', 'Operations Admin', 'Admin'] },
   { path: '/attendance', icon: Fingerprint, label: 'Attendance Management', requiredRoles: ['Super Admin', 'Operations Admin', 'Admin'] },
