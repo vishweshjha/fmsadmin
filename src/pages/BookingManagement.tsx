@@ -22,6 +22,7 @@ export default function BookingManagement() {
   const [searchTerm, setSearchTerm] = useState('')
   const [filterStatus, setFilterStatus] = useState('all')
   const [actionLoading, setActionLoading] = useState<string | null>(null)
+  const [assignBanner, setAssignBanner] = useState<{ type: 'success' | 'warning'; message: string } | null>(null)
 
   // Cancellation Reasons Modal State
   const [showReasonsModal, setShowReasonsModal] = useState(false)
@@ -114,9 +115,28 @@ export default function BookingManagement() {
   const handleAssignProvider = async (bookingId: string, providerId: string) => {
     if (!providerId) return
     setActionLoading(bookingId)
+    setAssignBanner(null)
     try {
-      console.warn(bookingId, providerId, "provider id ###############");
-      await assignProviderToBooking(bookingId, providerId)
+      const result = await assignProviderToBooking(bookingId, providerId)
+      const providerName = providers.find(p => p.id === providerId)?.name || 'Provider'
+      if (result?.notification) {
+        if (result.notification.sent) {
+          setAssignBanner({
+            type: 'success',
+            message: `${providerName} assigned & New Job notification sent (Accept / Reject, ${result.notification.timeoutSeconds ?? 120}s window).`,
+          })
+        } else {
+          setAssignBanner({
+            type: 'warning',
+            message: `${providerName} assigned — ${result.notification.reason}.`,
+          })
+        }
+      } else {
+        setAssignBanner({
+          type: 'success',
+          message: `${providerName} assigned to booking.`,
+        })
+      }
       await loadBookings() // Refresh bookings to show the assigned provider and updated status
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to assign provider')
@@ -263,6 +283,32 @@ export default function BookingManagement() {
           </button>
         </div>
       </div>
+
+      {/* Assignment / New Job Notification Feedback Banner */}
+      {assignBanner && (
+        <div
+          className={`rounded-lg border px-4 py-3 flex items-center justify-between gap-3 ${assignBanner.type === 'success'
+              ? 'bg-green-50 border-green-200 text-green-800'
+              : 'bg-amber-50 border-amber-200 text-amber-800'
+            }`}
+        >
+          <div className="flex items-center gap-2 text-sm font-medium">
+            {assignBanner.type === 'success' ? (
+              <CheckCircle size={18} className="text-green-600 shrink-0" />
+            ) : (
+              <AlertCircle size={18} className="text-amber-600 shrink-0" />
+            )}
+            <span>{assignBanner.message}</span>
+          </div>
+          <button
+            onClick={() => setAssignBanner(null)}
+            className="p-1 rounded hover:bg-black/5"
+            aria-label="Dismiss notification"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
       {/* Table */}
       {loading ? (
@@ -423,9 +469,8 @@ export default function BookingManagement() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleToggleReasonActive(item)}
-                          className={`px-2.5 py-1 text-xs rounded-full font-semibold transition ${
-                            item.isActive ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                          }`}
+                          className={`px-2.5 py-1 text-xs rounded-full font-semibold transition ${item.isActive ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                            }`}
                         >
                           {item.isActive ? 'Active' : 'Disabled'}
                         </button>
