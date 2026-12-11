@@ -1524,4 +1524,114 @@ export async function assignProviderToBooking(
     if (!res.success) throw new Error(res.error?.message || 'Failed to delete help card')
   }
 
+// ─── AI Knowledge Base (RAG), Agent Traces & Ops Copilot ─────────────────────
+
+export interface KnowledgeDocItem {
+  id: string
+  title: string
+  audience: 'CUSTOMER' | 'PROVIDER' | 'ADMIN' | 'ALL'
+  category: 'POLICY' | 'SERVICE' | 'COOK_GUIDE' | 'FAQ' | 'SOP'
+  content: string
+  sourceType: 'MANUAL' | 'DB_SYNC'
+  isActive: boolean
+  chunkCount?: number
+  updatedAt?: string
+}
+
+export interface RagTestHit {
+  chunkId: string
+  documentId: string
+  documentTitle: string
+  sectionTitle: string | null
+  category: string
+  audience: string
+  content: string
+  score: number
+  vectorScore: number
+  keywordScore: number
+  mode: 'HYBRID' | 'KEYWORD'
+}
+
+export interface AgentTraceItem {
+  id: string
+  sessionId?: string | null
+  audience: string
+  userMessage?: string | null
+  model: string
+  temperature: number
+  ragHits?: any[]
+  toolCalls?: any[]
+  guardrailFlags: string[]
+  totalLatencyMs: number
+  fallbackUsed: boolean
+  status: string
+  createdAt: string
+}
+
+export async function fetchKnowledgeDocs(params?: { audience?: string; category?: string }): Promise<KnowledgeDocItem[]> {
+  const res = await apiClient.get<KnowledgeDocItem[]>('/admin/knowledge', params)
+  if (!res.success) throw new Error(res.error?.message || 'Failed to load knowledge documents')
+  return Array.isArray(res.data) ? res.data : []
+}
+
+export async function createKnowledgeDoc(data: {
+  title: string
+  audience: string
+  category: string
+  content: string
+  chunkMode?: 'STRUCTURE' | 'ATOMIC'
+}): Promise<KnowledgeDocItem> {
+  const res = await apiClient.post<KnowledgeDocItem>('/admin/knowledge', data)
+  if (!res.success) throw new Error(res.error?.message || 'Failed to create knowledge document')
+  return res.data!
+}
+
+export async function updateKnowledgeDoc(
+  id: string,
+  data: Partial<KnowledgeDocItem> & { chunkMode?: 'STRUCTURE' | 'ATOMIC' }
+): Promise<KnowledgeDocItem> {
+  const res = await apiClient.put<KnowledgeDocItem>(`/admin/knowledge/${id}`, data)
+  if (!res.success) throw new Error(res.error?.message || 'Failed to update knowledge document')
+  return res.data!
+}
+
+export async function deleteKnowledgeDoc(id: string): Promise<void> {
+  const res = await apiClient.delete(`/admin/knowledge/${id}`)
+  if (!res.success) throw new Error(res.error?.message || 'Failed to delete knowledge document')
+}
+
+export async function syncPlatformKnowledge(): Promise<any> {
+  const res = await apiClient.post<any>('/admin/knowledge/sync', {})
+  if (!res.success) throw new Error(res.error?.message || 'Failed to sync platform knowledge')
+  return res.data
+}
+
+export async function testRagSearch(query: string, audience = 'CUSTOMER', topK = 5): Promise<{ hits: RagTestHit[] }> {
+  const res = await apiClient.post<{ hits: RagTestHit[] }>('/admin/knowledge/test-search', { query, audience, topK })
+  if (!res.success) throw new Error(res.error?.message || 'RAG search test failed')
+  return res.data || { hits: [] }
+}
+
+export async function fetchAgentTraces(audience = 'ALL', limit = 50): Promise<{
+  summary: { total: number; fallbackCount: number; blockedCount: number; avgLatencyMs: number }
+  traces: AgentTraceItem[]
+}> {
+  const res = await apiClient.get<any>('/admin/agent-traces', { audience, limit })
+  if (!res.success) throw new Error(res.error?.message || 'Failed to load agent traces')
+  return res.data || { summary: { total: 0, fallbackCount: 0, blockedCount: 0, avgLatencyMs: 0 }, traces: [] }
+}
+
+export async function sendAdminCopilotChat(message: string, sessionId?: string): Promise<{
+  sessionId: string
+  reply: string
+  ragSources?: any[]
+  fallbackUsed?: boolean
+  traceId?: string
+}> {
+  const res = await apiClient.post<any>('/admin/copilot/chat', { message, sessionId })
+  if (!res.success) throw new Error(res.error?.message || 'Copilot request failed')
+  return res.data!
+}
+
+
 

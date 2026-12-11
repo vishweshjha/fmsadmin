@@ -29,6 +29,8 @@ import ServiceabilityManagement from './pages/ServiceabilityManagement'
 import CookTimeGuideManagement from './pages/CookTimeGuideManagement'
 import CookMenuItemManagement from './pages/CookMenuItemManagement'
 import NotificationManagement from './pages/NotificationManagement'
+import AiAgentHub from './pages/AiAgentHub'
+import AIKnowledgeHub from './pages/AIKnowledgeHub'
 import { UserRole } from './context/AuthContext'
 
 // Role-based route permissions
@@ -52,6 +54,7 @@ const rolePermissions: Record<string, UserRole[]> = {
   '/coupons': ['Super Admin', 'Operations Admin', 'Admin'],
   '/banners': ['Super Admin', 'Operations Admin', 'Admin'],
   '/notifications': ['Super Admin', 'Operations Admin', 'Support Agent', 'Admin'],
+  '/ai-hub': ['Super Admin', 'Operations Admin', 'Support Agent', 'Admin'],
   '/shifts': ['Super Admin', 'Operations Admin', 'Admin'],
   '/shifts/assignments': ['Super Admin', 'Operations Admin', 'Admin'],
   '/attendance': ['Super Admin', 'Operations Admin', 'Admin'],
@@ -305,6 +308,26 @@ function AppRoutes() {
           <ProtectedRoute requiredRoles={rolePermissions['/notifications']}>
             <Layout>
               <NotificationManagement />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/ai-hub"
+        element={
+          <ProtectedRoute requiredRoles={rolePermissions['/ai-hub']}>
+            <Layout>
+              <AiAgentHub />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/ai-hub"
+        element={
+          <ProtectedRoute requiredRoles={rolePermissions['/ai-hub']}>
+            <Layout>
+              <AIKnowledgeHub />
             </Layout>
           </ProtectedRoute>
         }
