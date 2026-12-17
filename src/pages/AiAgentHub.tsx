@@ -236,6 +236,7 @@ export default function AiAgentHub() {
           <div className="p-4 border-b border-gray-100 flex flex-wrap gap-2">
             {[
               "Summarize today's KPIs & revenue",
+              'Show assigned provider bookings',
               'Show unassigned pending bookings',
               'Which providers are online right now?',
               'Breakdown of recent cancellations',

@@ -339,9 +339,21 @@ function AppRoutes() {
   )
 }
 
+function QaEnvironmentBanner() {
+  const appEnv = (import.meta.env.VITE_APP_ENV || '').toLowerCase()
+  const isQa = appEnv === 'qa' || (typeof window !== 'undefined' && window.location.hostname.includes('admin-qa'))
+  if (!isQa) return null
+  return (
+    <div className="sticky top-0 z-50 w-full bg-amber-400 text-amber-950 text-xs font-bold tracking-wide text-center py-1.5 px-3 border-b border-amber-500 shadow-sm">
+      QA ENVIRONMENT — Connected to {import.meta.env.VITE_API_URL || 'QA API'} (Test Data Only)
+    </div>
+  )
+}
+
 function App() {
   return (
     <AuthProvider>
+      <QaEnvironmentBanner />
       <Router>
         <AppRoutes />
       </Router>

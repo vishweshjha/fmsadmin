@@ -59,7 +59,8 @@ interface ServiceItem {
 const getFullImageUrl = (url?: string) => {
   if (!url) return ''
   if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url
-  const backendOrigin = 'https://backend-311476989793.asia-south1.run.app'
+  const apiUrl = import.meta.env.VITE_API_URL || 'https://backend-311476989793.asia-south1.run.app/api'
+  const backendOrigin = apiUrl.replace(/\/api\/?$/, '')
   return `${backendOrigin}${url.startsWith('/') ? '' : '/'}${url}`
 }
 
